@@ -18,8 +18,9 @@ const files = args.filter(
   (a, i) => !a.startsWith('--') && !(outIdx >= 0 && i === outIdx + 1),
 );
 
-if (files.length === 0) {
+if (files.length === 0 || (outIdx >= 0 && (!outFile || outFile.startsWith('--'))) || (outFile && files.length !== 1)) {
   console.error('Usage: npm run scan -- <file.jar> [...] [--json] [--out report.json]');
+  if (outFile && files.length > 1) console.error('--out requires exactly one input file.');
   process.exit(2);
 }
 
@@ -117,18 +118,17 @@ for (const file of files) {
     if (report.error) {
       throw new Error(report.error);
     }
-    if (json) {
-      const text = JSON.stringify(report, null, 2);
-      if (outFile) await writeFile(outFile, text, 'utf8');
-      else console.log(text);
-    } else if (!quiet) {
-      printReport(report);
-      if (outFile) {
-        await writeFile(outFile, JSON.stringify(report, null, 2), 'utf8');
-        console.log(dim(`Report saved to ${outFile}`));
-      }
+    if (outFile) {
+      await writeFile(outFile, JSON.stringify(report, null, 2), 'utf8');
+      if (!quiet && !json) console.log(dim(`Report saved to ${outFile}`));
     }
-    if (report.verdict === 'malicious') exitCode = 1;
+    if (json && !outFile) {
+      const text = JSON.stringify(report, null, 2);
+      console.log(text);
+    } else if (!json && !quiet) {
+      printReport(report);
+    }
+    if (report.verdict === 'malicious' && exitCode === 0) exitCode = 1;
   } catch (e) {
     console.error(`Error in ${file}: ${e instanceof Error ? e.message : String(e)}`);
     exitCode = 2;

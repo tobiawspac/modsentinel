@@ -10,7 +10,8 @@ Static detector for malicious Minecraft JARs (stealers, RATs, obfuscated loaders
 - **CLI (shared engine):**
   - `npm run scan -- <file.jar>`
   - `npm run scan -- <file.jar> --json --out report.json`
-  - exit code 1 = malicious, 2 = error
+  - `--out` saves a JSON report for exactly one input; it also works with `--quiet`.
+  - exit code 0 = no malicious verdicts, 1 = at least one malicious verdict, 2 = an error (takes precedence when scanning multiple files)
 
 ## What it detects
 
