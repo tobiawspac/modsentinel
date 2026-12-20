@@ -1,0 +1,38 @@
+import type { Finding, Severity } from '../engine/types';
+
+const SEVERITY_LABEL: Record<Severity, string> = {
+  critical: 'kritické',
+  high: 'vysoké',
+  medium: 'střední',
+  low: 'nízké',
+  info: 'info',
+};
+
+export default function FindingCard({ finding }: { finding: Finding }) {
+  const { severity, title, category, description, evidence, weight, id } = finding;
+  return (
+    <article className={`finding finding--${severity}`} id={`finding-${id}`}>
+      <div className="finding-head">
+        <span className={`sev sev--${severity}`}>{SEVERITY_LABEL[severity]}</span>
+        <h3 className="finding-title">{title}</h3>
+        <span className="finding-weight" title="Přispěvek do skóre rizika">
+          +{weight} b
+        </span>
+      </div>
+      <div className="finding-meta">
+        <span className="chip chip--muted">{category}</span>
+        <code className="finding-id">{id}</code>
+      </div>
+      <p className="finding-desc">{description}</p>
+      {evidence.length > 0 && (
+        <ul className="evidence-list">
+          {evidence.map((ev, i) => (
+            <li key={i}>
+              <code>{ev}</code>
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+  );
+}

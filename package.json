@@ -1,0 +1,27 @@
+{
+  "name": "modsentinel",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Static detector for malicious Minecraft JARs (stealers, RATs, obfuscated loaders)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "scan": "tsx scripts/scan.ts"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0",
+    "vite": "^6.3.0"
+  }
+}
