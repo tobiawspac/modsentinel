@@ -4,6 +4,7 @@ import type { Report, Verdict } from './engine/types';
 import Dropzone from './components/Dropzone';
 import ReportView from './components/ReportView';
 import { formatBytes } from './format';
+import { compare, readExamples, remember, STORAGE_KEY, type Example, type Label } from './learning';
 
 const MAX_FILE_BYTES = 256 * 1024 * 1024;
 
@@ -18,6 +19,10 @@ export default function App() {
   const [active, setActive] = useState(0);
   const [scanning, setScanning] = useState<{ name: string; size: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [examples, setExamples] = useState<Example[]>(() => {
+    try { return readExamples(window.localStorage); } catch { return []; }
+  });
+  const [learningError, setLearningError] = useState<string | null>(null);
   const scanToken = useRef(0);
 
   const handleFile = useCallback(async (file: File) => {
@@ -50,6 +55,17 @@ export default function App() {
 
   const activeReport = scanning ? null : (reports[active] ?? null);
   const hasReports = reports.length > 0;
+  const saveExamples = (next: Example[]) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setExamples(next);
+      setLearningError(null);
+    } catch { setLearningError('Could not save learning data in this browser.'); }
+  };
+  const mark = (label: Label) => {
+    if (activeReport) saveExamples(remember(examples, activeReport, label));
+  };
+  const matches = activeReport ? compare(examples, activeReport) : null;
 
   return (
     <div className="app">
@@ -143,6 +159,21 @@ export default function App() {
           </section>
         )}
 
+        {activeReport && matches && (
+          <section className="panel" aria-label="Local learning">
+            <h3 className="section-title">Local learning</h3>
+            <p>Teach this browser by labeling files you have independently reviewed. Only hashes and network indicators are saved locally; files are never uploaded. Labels do not change the scan score.</p>
+            <p aria-live="polite">{matches.exact ? `You previously labeled this exact file ${matches.exact.label}.` : 'This exact file has not been labeled.'}</p>
+            {matches.shared.length > 0 && <p>Shared indicators with files you labeled malicious: {matches.shared.slice(0, 5).join(', ')}. Shared services can be legitimate; this is not proof of malware.</p>}
+            <div className="verdict-actions">
+              <button type="button" className="btn btn-ghost" onClick={() => mark('safe')}>Mark as safe</button>
+              <button type="button" className="btn btn-ghost" onClick={() => mark('malicious')}>Mark as malicious</button>
+              {matches.exact && <button type="button" className="btn btn-ghost" onClick={() => saveExamples(examples.filter((x) => x.hash !== activeReport.sha256))}>Forget this file</button>}
+              {examples.length > 0 && <button type="button" className="btn btn-ghost" onClick={() => saveExamples([])}>Clear learning data ({examples.length})</button>}
+            </div>
+            {learningError && <p role="alert">{learningError}</p>}
+          </section>
+        )}
         {activeReport && <ReportView report={activeReport} />}
 
         {reports.length > 0 && (

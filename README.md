@@ -15,6 +15,8 @@ Static detector for malicious Minecraft JARs (stealers, RATs, obfuscated loaders
 
 ## What it detects
 
+The web app can remember labels you assign to reviewed files in browser storage. Later scans show exact hash matches and shared network indicators from files labeled malicious. These are contextual hints, not proof, and do not change the engine verdict or score. Learning stays on the current browser and device, does not upload files, and can be cleared from the report. It does not train a model or change detection rules.
+
 - **Strong signals:** Minecraft session theft (accessToken, launcher_accounts…), stealer artifacts, C2 via blockchain/DoH, exfiltration endpoints, disabling defenses, persistence, encrypted payload (entropy ≥ 7.5), the combination of unpacking + launching a process in one class, suspicious URLs.
 - **Dual-use signals** (shared cap of 40 pts, cannot reach malicious on their own): ProcessBuilder/powershell, native libraries, native code loading, i2c obfuscation, obfuscated class names, crypto, reflection, Base64, hidden Main-Class, PNG data after IEND, session access.
 - **Deobfuscation:** the `.class` parser emulates `bipush/sipush/ldc + isub/iadd/ixor/iand/ior/imul + i2c + append` and reconstructs hidden strings, which then feed the rules and IoC extraction.
