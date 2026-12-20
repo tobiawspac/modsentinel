@@ -4,6 +4,7 @@ Statický detektor malicious Minecraft JARů (stealeři, RATy, obfuskované load
 
 ## Použití
 
+- **Web (online):** https://modsentinel.onrender.com (Render static site z repa `tobiawspac/modsentinel`, deploy přes Render CLI).
 - **Web (lokálně):** `npm run dev` → http://localhost:5199, přetáhni `.jar`.
 - **Build:** `npm run build` (typová kontrola + statický build do `dist/`), náhled `npm run preview`.
 - **CLI (sdílené jádro):**
