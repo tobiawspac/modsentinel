@@ -1,6 +1,6 @@
 /**
- * Minimalistický statický parser .class souborů (JVM constant pool + bytecode statistiky).
- * Nic nespouští, jen čte bajty.
+ * Minimal static parser for .class files (JVM constant pool + bytecode statistics).
+ * Runs nothing, only reads bytes.
  */
 
 export interface MethodRef {
@@ -10,7 +10,7 @@ export interface MethodRef {
 }
 
 export interface ClassAnalysis {
-  /** Vnitřní název třídy, např. net/fabric/xubkSvpw */
+  /** Internal class name, e.g. net/fabric/xubkSvpw */
   name: string;
   simpleName: string;
   utf8: string[];
@@ -23,16 +23,16 @@ export interface ClassAnalysis {
   methodCount: number;
   codeBytes: number;
   looksObfuscated: boolean;
-  /** Stringy poskládané aritmeticky (bipush/sipush/ldc + isub/ixor + i2c + append) – deobfuskace za běhu. */
+  /** Strings assembled arithmetically (bipush/sipush/ldc + isub/ixor + i2c + append) – runtime deobfuscation. */
   rebuilt: string[];
 }
 
 const decoder = new TextDecoder('utf-8');
 
 /**
- * Podezřelé názvy tříd: podtržítka v názvu nebo dlouhá řada souhlásek uvnitř jednoho
- * CamelCase segmentu (typické pro obfuskátory). Běžné názvy jako CrystalPvpBot neflagujeme –
- * segmenty (Crystal, Pvp, Bot) se posuzují odděleně.
+ * Suspicious class names: underscores in the name or a long run of consonants inside one
+ * CamelCase segment (typical of obfuscators). Normal names like CrystalPvpBot are not flagged –
+ * segments (Crystal, Pvp, Bot) are evaluated separately.
  */
 export function looksObfuscatedName(simpleName: string): boolean {
   if (simpleName.length < 5) return false;
@@ -41,8 +41,8 @@ export function looksObfuscatedName(simpleName: string): boolean {
     if (/_/.test(part)) return true;
     const segs = part.split(/(?=[A-Z])|[_$]/).filter(Boolean);
     for (const seg of segs) {
-      // náhodné jméno střídající písmena a číslice (např. p78e5d1dbaa0b);
-      // pouhé „Class12247“ / „sha256Sum“ (slovo + číslo) se sem nepočítá
+      // random name alternating letters and digits (e.g. p78e5d1dbaa0b);
+      // a plain "Class12247" / "sha256Sum" (word + number) does not count here
       if (
         seg.length >= 10 &&
         /^[A-Za-z0-9]+$/.test(seg) &&
@@ -52,7 +52,7 @@ export function looksObfuscatedName(simpleName: string): boolean {
       ) {
         return true;
       }
-      // dlouhá řada souhlásek (např. Btrfgj, dvnvurh) nebo výrazný shluk na začátku delšího segmentu
+      // long run of consonants (e.g. Btrfgj, dvnvurh) or a pronounced cluster at the start of a longer segment
       if (/[bcdfghjklmnpqrstvwxz]{6,}/i.test(seg)) return true;
       if (seg.length >= 6 && /^[bcdfghjklmnpqrstvwxz]{4,}/i.test(seg)) return true;
     }
@@ -60,12 +60,12 @@ export function looksObfuscatedName(simpleName: string): boolean {
   return false;
 }
 
-// Délky operandů instrukcí JVM (bez tableswitch/lookupswitch/wide, které se řeší zvlášť).
+// JVM instruction operand lengths (excluding tableswitch/lookupswitch/wide, handled separately).
 const OP_LEN = buildOpLen();
 
 function buildOpLen(): Int8Array {
-  const t = new Int8Array(256); // výchozí 0 operandů
-  // aload/astore/iload/... s indexem (1 byte)
+  const t = new Int8Array(256); // default 0 operands
+  // aload/astore/iload/... with an index (1 byte)
   for (let op = 0x15; op <= 0x19; op++) t[op] = 1;
   for (let op = 0x36; op <= 0x3a; op++) t[op] = 1;
   t[0x10] = 1; // bipush
@@ -77,7 +77,7 @@ function buildOpLen(): Int8Array {
   // ifeq..jsr (0x99..0xa8)
   for (let op = 0x99; op <= 0xa8; op++) t[op] = 2;
   t[0xa9] = 1; // ret
-  // 0xaa tableswitch, 0xab lookupswitch -> speciální
+  // 0xaa tableswitch, 0xab lookupswitch -> special
   // 0xac..0xb1 jsou returns (0)
   for (let op = 0xb2; op <= 0xb8; op++) t[op] = 2; // field + invokevirtual/special/static
   t[0xb9] = 4; // invokeinterface
@@ -87,7 +87,7 @@ function buildOpLen(): Int8Array {
   t[0xbd] = 2; // anewarray
   t[0xc0] = 2; // checkcast
   t[0xc1] = 2; // instanceof
-  // 0xc4 wide -> speciální
+  // 0xc4 wide -> special
   t[0xc5] = 3; // multianewarray
   t[0xc6] = 2; // ifnull
   t[0xc7] = 2; // ifnonnull
@@ -150,7 +150,7 @@ function parseClassInner(bytes: Uint8Array): ClassAnalysis | null {
       case 5:
       case 6:
         p += 8;
-        i++; // long/double zabírají dva sloty
+        i++; // long/double occupy two slots
         break;
       case 7:
         classNameIdx.set(i, u2());
@@ -183,7 +183,7 @@ function parseClassInner(bytes: Uint8Array): ClassAnalysis | null {
         p += 4;
         break;
       default:
-        return null; // neznámý tag -> raději vzdát
+        return null; // unknown tag -> give up
     }
   }
 
@@ -304,10 +304,10 @@ function parseClassInner(bytes: Uint8Array): ClassAnalysis | null {
 }
 
 /**
- * Projde bytecode a spočítá podezřelé vzory:
- *  - i2c (0x92): převod čísla na znak, typický pro aritmetickou obfuskaci stringů
- *  - sipush (0x11): tlak na konstanty při skládání stringů
- *  - invokevirtual append těsně po i2c
+ * Walks the bytecode and counts suspicious patterns:
+ *  - i2c (0x92): number-to-character conversion, typical of arithmetic string obfuscation
+ *  - sipush (0x11): push of constants when assembling strings
+ *  - invokevirtual append right after i2c
  */
 function analyzeBytecode(
   bytes: Uint8Array,
@@ -376,7 +376,7 @@ function analyzeBytecode(
       else r = a ^ b;
       stack.push(r);
     } else if (op === 0xb6) {
-      // invokevirtual: index do CP (2 bajty) – přečteme ho a zkusíme najít "append" v methodRefs
+      // invokevirtual: CP index (2 bytes) – read it and try to find "append" in methodRefs
       if (pc + 2 < end) {
         const idx = (bytes[start + pc + 1] << 8) | bytes[start + pc + 2];
         const mr = methodRefByCp.get(idx);
@@ -387,7 +387,7 @@ function analyzeBytecode(
       }
     }
 
-    // délka instrukce
+    // instruction length
     if (op === 0xaa) {
       // tableswitch
       const pad = (4 - ((pc + 1) % 4)) % 4;

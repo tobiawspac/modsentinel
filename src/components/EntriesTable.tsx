@@ -7,30 +7,30 @@ const KIND_LABEL: Record<EntryInfo['kind'], string> = {
   native: 'native',
   png: 'PNG',
   asset: 'asset',
-  other: 'jiné',
+  other: 'other',
 };
 
 const FLAG_LABEL: Record<NonNullable<EntryInfo['flag']>, string> = {
-  'high-entropy': 'vysoká entropie',
-  'png-stego': 'data za IEND',
-  'large-opaque': 'velký neznámý soubor',
-  native: 'nativní binárka',
+  'high-entropy': 'high entropy',
+  'png-stego': 'data after IEND',
+  'large-opaque': 'large unknown file',
+  native: 'native binary',
 };
 
 export default function EntriesTable({ entries }: { entries: EntryInfo[] }) {
   if (entries.length === 0) {
-    return <p className="empty-note">Archiv neobsahuje žádné soubory.</p>;
+    return <p className="empty-note">The archive contains no files.</p>;
   }
   return (
     <div className="table-wrap">
       <table className="data-table entries-table">
         <thead>
           <tr>
-            <th>Soubor</th>
-            <th style={{ width: '86px' }}>Typ</th>
-            <th style={{ width: '92px' }}>Velikost</th>
-            <th style={{ width: '150px' }}>Entropie</th>
-            <th style={{ width: '170px' }}>Příznak</th>
+            <th>File</th>
+            <th style={{ width: '86px' }}>Type</th>
+            <th style={{ width: '92px' }}>Size</th>
+            <th style={{ width: '150px' }}>Entropy</th>
+            <th style={{ width: '170px' }}>Flag</th>
           </tr>
         </thead>
         <tbody>

@@ -4,11 +4,11 @@ import { copyText } from '../format';
 
 const TYPE_LABEL: Record<string, string> = {
   hash: 'hash',
-  domain: 'doména',
+  domain: 'domain',
   url: 'URL',
-  contract: 'kontrakt',
+  contract: 'contract',
   uuid: 'UUID',
-  path: 'cesta',
+  path: 'path',
   endpoint: 'endpoint',
   string: 'string',
 };
@@ -17,7 +17,7 @@ export default function IocTable({ iocs }: { iocs: Ioc[] }) {
   const [copied, setCopied] = useState<string | null>(null);
 
   if (iocs.length === 0) {
-    return <p className="empty-note">Žádné extrahované IoC (URL, domény, kontrakty, UUID, cesty).</p>;
+    return <p className="empty-note">No IoCs extracted (URLs, domains, contracts, UUIDs, paths).</p>;
   }
 
   const copy = async (value: string) => {
@@ -36,10 +36,10 @@ export default function IocTable({ iocs }: { iocs: Ioc[] }) {
       <table className="data-table ioc-table">
         <thead>
           <tr>
-            <th style={{ width: '92px' }}>Typ</th>
-            <th>Hodnota</th>
-            <th>Poznámka</th>
-            <th style={{ width: '48px' }} aria-label="Kopírovat" />
+            <th style={{ width: '92px' }}>Type</th>
+            <th>Value</th>
+            <th>Note</th>
+            <th style={{ width: '48px' }} aria-label="Copy" />
           </tr>
         </thead>
         <tbody>
@@ -50,15 +50,15 @@ export default function IocTable({ iocs }: { iocs: Ioc[] }) {
               </td>
               <td className="mono cell-break">
                 {ioc.value}
-                {ioc.known && <span className="known-tag">známé</span>}
+                {ioc.known && <span className="known-tag">known</span>}
               </td>
               <td className="cell-note">{ioc.note ?? ''}</td>
               <td>
                 <button
                   type="button"
                   className="icon-btn"
-                  title="Kopírovat hodnotu"
-                  aria-label={`Kopírovat ${ioc.value}`}
+                  title="Copy value"
+                  aria-label={`Copy ${ioc.value}`}
                   onClick={() => copy(ioc.value)}
                 >
                   {copied === ioc.value ? <CheckIcon /> : <CopyIcon />}

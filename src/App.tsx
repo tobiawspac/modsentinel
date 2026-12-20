@@ -23,17 +23,17 @@ export default function App() {
   const handleFile = useCallback(async (file: File) => {
     setError(null);
     if (file.size === 0) {
-      setError(`Soubor „${file.name}“ je prázdný.`);
+      setError(`File "${file.name}" is empty.`);
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
-      setError(`Soubor „${file.name}“ je příliš velký (${formatBytes(file.size)}). Limit je 256 MB.`);
+      setError(`File "${file.name}" is too large (${formatBytes(file.size)}). The limit is 256 MB.`);
       return;
     }
     const token = ++scanToken.current;
     setScanning({ name: file.name, size: file.size });
     try {
-      // nech prohlížeč vykreslit stav "analyzuji" před těžkou prací
+      // let the browser paint the "analyzing" state before the heavy work
       await new Promise((r) => window.setTimeout(r, 80));
       const buf = new Uint8Array(await file.arrayBuffer());
       const report = await scanJar(buf, file.name);
@@ -42,7 +42,7 @@ export default function App() {
       setActive(0);
     } catch (e) {
       if (token !== scanToken.current) return;
-      setError(e instanceof Error ? e.message : 'Skenování selhalo.');
+      setError(e instanceof Error ? e.message : 'Scan failed.');
     } finally {
       if (token === scanToken.current) setScanning(null);
     }
@@ -75,25 +75,25 @@ export default function App() {
           </span>
           <span className="brand-copy">
             <strong>ModSentinel</strong>
-            <span>statický detektor malicious Minecraft JARů</span>
+            <span>static detector for malicious Minecraft JARs</span>
           </span>
         </a>
         <span className="topbar-chip">
-          <span className="pulse-dot" aria-hidden="true" /> běží lokálně v prohlížeči
+          <span className="pulse-dot" aria-hidden="true" /> runs locally in your browser
         </span>
       </header>
 
       <main id="top">
         {!hasReports && !scanning && (
           <section className="hero">
-            <p className="eyebrow">STEALERY · RATY · OBFUSKOVANÉ LOADERY</p>
+            <p className="eyebrow">STEALERS · RATS · OBFUSCATED LOADERS</p>
             <h1>
-              Je tenhle mod <span className="hl">bezpečný?</span>
+              Is this mod <span className="hl">safe?</span>
             </h1>
             <p className="hero-lead">
-              Přetáhni sem JAR a ModSentinel ho staticky prověří – bez spuštění kódu a bez odeslání
-              souboru na server. Podívá se na krádež Minecraft session, skryté payloady, obfuskaci
-              stringů i C2 infrastrukturu.
+              Drop a JAR here and ModSentinel will statically inspect it – no code execution and no
+              file upload to a server. It looks for Minecraft session theft, hidden payloads, string
+              obfuscation and C2 infrastructure.
             </p>
           </section>
         )}
@@ -102,7 +102,7 @@ export default function App() {
 
         {error && (
           <div className="alert alert--error" role="alert">
-            <strong>Chyba:</strong> {error}
+            <strong>Error:</strong> {error}
           </div>
         )}
 
@@ -110,10 +110,10 @@ export default function App() {
           <section className="scanning-card" aria-live="polite">
             <div className="spinner" aria-hidden="true" />
             <div className="scanning-copy">
-              <strong>Analyzuji {scanning.name}</strong>
+              <strong>Analyzing {scanning.name}</strong>
               <span>
-                {formatBytes(scanning.size)} · čtu ZIP strukturu, parsuji .class soubory, deobfuskuji
-                stringy a hledám IoC…
+                {formatBytes(scanning.size)} · reading ZIP structure, parsing .class files,
+                deobfuscating strings and hunting for IoCs…
               </span>
               <div className="scanning-bar" aria-hidden="true">
                 <span />
@@ -125,20 +125,20 @@ export default function App() {
         {!hasReports && !scanning && (
           <section className="features">
             <Feature
-              title="Krádež session"
-              text="Hledá čtení accessTokenu, UUID a username – hlavní cíl stealerů Minecraft účtů."
+              title="Session theft"
+              text="Looks for reads of accessToken, UUID and username – the main target of Minecraft account stealers."
             />
             <Feature
-              title="Skryté payloady"
-              text="Šifrované bloby, data za koncem PNG i nativní binárky ukryté uvnitř modu."
+              title="Hidden payloads"
+              text="Encrypted blobs, data appended after PNG images and native binaries hidden inside the mod."
             />
             <Feature
-              title="Deobfuskace i2c"
-              text="Skládá stringy z aritmetiky (sipush/ldc + ixor + i2c + append), takže odhalí i skryté URL."
+              title="i2c deobfuscation"
+              text="Reconstructs strings from arithmetic (sipush/ldc + ixor + i2c + append), exposing even hidden URLs."
             />
             <Feature
-              title="C2 a IoC"
-              text="URL, domény, blockchain kontrakty, UUID a cesty – vše přehledně v tabulce ke zkopírování."
+              title="C2 and IoCs"
+              text="URLs, domains, blockchain contracts, UUIDs and paths – all in a copyable table."
             />
           </section>
         )}
@@ -147,7 +147,7 @@ export default function App() {
 
         {reports.length > 0 && (
           <section className="history">
-            <h3 className="section-title">Historie skenů</h3>
+            <h3 className="section-title">Scan history</h3>
             <div className="history-list">
               {reports.map((r, i) => (
                 <button
@@ -166,27 +166,27 @@ export default function App() {
         )}
 
         <section className="about">
-          <h3 className="section-title">Jak to funguje</h3>
+          <h3 className="section-title">How it works</h3>
           <div className="about-grid">
             <div>
-              <h4>Žádný upload</h4>
+              <h4>No upload</h4>
               <p>
-                Celá analýza proběhne v tvém prohlížeči. Soubor nikam neodesíláme a nikde ho
-                neukládáme.
+                The entire analysis runs in your browser. We never send or store your file
+                anywhere.
               </p>
             </div>
             <div>
-              <h4>Bez spuštění kódu</h4>
+              <h4>No code execution</h4>
               <p>
-                Čteme jen bajty: ZIP strukturu, constant pool tříd, bytecode statistiky a metadata.
-                Nic se nespouští.
+                We only read bytes: ZIP structure, class constant pools, bytecode statistics and
+                metadata. Nothing is executed.
               </p>
             </div>
             <div>
-              <h4>Skóre rizika</h4>
+              <h4>Risk score</h4>
               <p>
-                60+ bodů znamená malicious, 25+ suspicious. Shoda s databází známých IoC (např.
-                Krypton 5.5) dává rovnou 100.
+                60+ points means malicious, 25+ suspicious. A match in the known IoC database (e.g.
+                Krypton 5.5) scores 100 outright.
               </p>
             </div>
           </div>
@@ -194,8 +194,8 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        <span>ModSentinel · statická analýza JARů bez spouštění kódu</span>
-        <span className="mono">vše zůstává ve tvém prohlížeči</span>
+        <span>ModSentinel · static JAR analysis with no code execution</span>
+        <span className="mono">everything stays in your browser</span>
       </footer>
     </div>
   );

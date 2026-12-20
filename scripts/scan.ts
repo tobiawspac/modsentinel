@@ -1,8 +1,8 @@
 /**
- * ModSentinel CLI – statický skener Minecraft JARů se stejným jádrem jako web.
+ * ModSentinel CLI – static Minecraft JAR scanner using the same engine as the web app.
  *
- * Použití:
- *   npm run scan -- <soubor.jar> [--json] [--quiet]
+ * Usage:
+ *   npm run scan -- <file.jar> [--json] [--quiet]
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
@@ -19,7 +19,7 @@ const files = args.filter(
 );
 
 if (files.length === 0) {
-  console.error('Použití: npm run scan -- <soubor.jar> [...] [--json] [--out report.json]');
+  console.error('Usage: npm run scan -- <file.jar> [...] [--json] [--out report.json]');
   process.exit(2);
 }
 
@@ -43,10 +43,10 @@ const SEV_COLOR: Record<Severity, string> = {
 };
 
 const SEV_LABEL: Record<Severity, string> = {
-  critical: 'KRITICKÉ',
-  high: 'VYSOKÉ',
-  medium: 'STŘEDNÍ',
-  low: 'NÍZKÉ',
+  critical: 'CRITICAL',
+  high: 'HIGH',
+  medium: 'MEDIUM',
+  low: 'LOW',
   info: 'INFO',
 };
 
@@ -59,7 +59,7 @@ function formatBytes(n: number): string {
 function printReport(report: Report): void {
   const vc = VERDICT_COLOR[report.verdict];
   console.log('');
-  console.log(`${bold(c(vc, report.headline))}  ${dim(`· skóre ${report.score}/100`)}`);
+  console.log(`${bold(c(vc, report.headline))}  ${dim(`· score ${report.score}/100`)}`);
   console.log(dim('─'.repeat(76)));
   console.log(`${bold(report.fileName)}  ${dim(`(${formatBytes(report.size)}, ${report.stats.scanMs} ms)`)}`);
   console.log(dim(`SHA-256 ${report.sha256}`));
@@ -68,10 +68,10 @@ function printReport(report: Report): void {
   if (report.manifest) {
     const m = report.manifest;
     const bits = [
-      m.name && `název: ${m.name}`,
+      m.name && `name: ${m.name}`,
       m.id && `id: ${m.id}`,
-      m.version && `verze: ${m.version}`,
-      m.environment && `prostředí: ${m.environment}`,
+      m.version && `version: ${m.version}`,
+      m.environment && `environment: ${m.environment}`,
       m.entrypoint && `entrypoint: ${m.entrypoint}`,
       m.mainClass && `Main-Class: ${m.mainClass}`,
     ].filter(Boolean);
@@ -79,32 +79,32 @@ function printReport(report: Report): void {
   }
 
   console.log(
-    `\n${bold('Statistiky:')} ${report.stats.entries} souborů · ${report.stats.classes} tříd · ` +
-      `${report.stats.i2cTotal}× i2c · ${report.stats.obfuscatedClasses} obf. tříd · ` +
-      `max entropie ${report.stats.maxEntropy.toFixed(2)} · ${report.stats.urlCount} URL`,
+    `\n${bold('Statistics:')} ${report.stats.entries} files · ${report.stats.classes} classes · ` +
+      `${report.stats.i2cTotal}× i2c · ${report.stats.obfuscatedClasses} obf. classes · ` +
+      `max entropy ${report.stats.maxEntropy.toFixed(2)} · ${report.stats.urlCount} URLs`,
   );
 
   if (report.findings.length > 0) {
-    console.log(`\n${bold(`Nálezy (${report.findings.length}):`)}`);
+    console.log(`\n${bold(`Findings (${report.findings.length}):`)}`);
     report.findings.forEach((f, i) => {
       const sev = c(SEV_COLOR[f.severity], `[${SEV_LABEL[f.severity]}]`);
-      console.log(`  ${String(i + 1).padStart(2)}. ${sev} ${bold(f.title)} ${dim(`(+${f.weight} b · ${f.category})`)}`);
+      console.log(`  ${String(i + 1).padStart(2)}. ${sev} ${bold(f.title)} ${dim(`(+${f.weight} pts · ${f.category})`)}`);
       for (const ev of f.evidence) {
         console.log(dim(`      › ${ev}`));
       }
     });
   } else {
-    console.log(`\n${c('92', 'Žádné nálezy.')}`);
+    console.log(`\n${c('92', 'No findings.')}`);
   }
 
   if (report.iocs.length > 0) {
     console.log(`\n${bold(`IoC (${report.iocs.length}):`)}`);
     for (const ioc of report.iocs.slice(0, 40)) {
-      const known = ioc.known ? c('91', ' [ZNÁMÉ]') : '';
+      const known = ioc.known ? c('91', ' [KNOWN]') : '';
       const note = ioc.note ? dim(` – ${ioc.note}`) : '';
       console.log(`  ${dim(ioc.type.padEnd(9))} ${ioc.value}${known}${note}`);
     }
-    if (report.iocs.length > 40) console.log(dim(`  … a dalších ${report.iocs.length - 40}`));
+    if (report.iocs.length > 40) console.log(dim(`  … and ${report.iocs.length - 40} more`));
   }
   console.log('');
 }
@@ -125,12 +125,12 @@ for (const file of files) {
       printReport(report);
       if (outFile) {
         await writeFile(outFile, JSON.stringify(report, null, 2), 'utf8');
-        console.log(dim(`Report uložen do ${outFile}`));
+        console.log(dim(`Report saved to ${outFile}`));
       }
     }
     if (report.verdict === 'malicious') exitCode = 1;
   } catch (e) {
-    console.error(`Chyba u ${file}: ${e instanceof Error ? e.message : String(e)}`);
+    console.error(`Error in ${file}: ${e instanceof Error ? e.message : String(e)}`);
     exitCode = 2;
   }
 }

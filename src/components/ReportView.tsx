@@ -58,11 +58,11 @@ export default function ReportView({ report }: { report: Report }) {
 
           <dl className="file-meta">
             <div>
-              <dt>Velikost</dt>
+              <dt>Size</dt>
               <dd className="mono">{formatBytes(report.size)}</dd>
             </div>
             <div>
-              <dt>Naskenováno</dt>
+              <dt>Scanned</dt>
               <dd>{formatDate(report.scannedAt)}</dd>
             </div>
             <div className="file-meta-hash">
@@ -70,7 +70,7 @@ export default function ReportView({ report }: { report: Report }) {
               <dd>
                 <code title={report.sha256}>{report.sha256}</code>
                 <button type="button" className="btn btn-mini" onClick={copyHash}>
-                  {hashCopied ? 'Zkopírováno' : 'Kopírovat'}
+                  {hashCopied ? 'Copied' : 'Copy'}
                 </button>
               </dd>
             </div>
@@ -78,7 +78,7 @@ export default function ReportView({ report }: { report: Report }) {
 
           <div className="verdict-actions">
             <button type="button" className="btn btn-ghost" onClick={() => downloadJson(report)}>
-              <DownloadIcon /> Stáhnout report JSON
+              <DownloadIcon /> Download JSON report
             </button>
           </div>
         </div>
@@ -93,7 +93,7 @@ export default function ReportView({ report }: { report: Report }) {
           <div className="manifest-chips">
             {manifest.name && (
               <span className="mchip">
-                <em>název</em> {manifest.name}
+                <em>name</em> {manifest.name}
               </span>
             )}
             {manifest.id && (
@@ -103,12 +103,12 @@ export default function ReportView({ report }: { report: Report }) {
             )}
             {manifest.version && (
               <span className="mchip">
-                <em>verze</em> <code>{manifest.version}</code>
+                <em>version</em> <code>{manifest.version}</code>
               </span>
             )}
             {manifest.environment && (
               <span className="mchip">
-                <em>prostředí</em> <code>{manifest.environment}</code>
+                <em>environment</em> <code>{manifest.environment}</code>
               </span>
             )}
             {manifest.entrypoint && (
@@ -125,42 +125,42 @@ export default function ReportView({ report }: { report: Report }) {
         </section>
       )}
 
-      <section className="stats-grid" aria-label="Statistiky skenu">
-        <StatTile label="Souborů v archivu" value={formatNumber(stats.entries)} />
-        <StatTile label="Tříd (.class)" value={formatNumber(stats.classes)} />
+      <section className="stats-grid" aria-label="Scan statistics">
+        <StatTile label="Files in archive" value={formatNumber(stats.entries)} />
+        <StatTile label="Classes (.class)" value={formatNumber(stats.classes)} />
         <StatTile
-          label="Instrukcí i2c"
+          label="i2c instructions"
           value={formatNumber(stats.i2cTotal)}
           accent={stats.i2cTotal >= 20 ? 'warn' : undefined}
         />
         <StatTile
-          label="Obfuskovaných tříd"
+          label="Obfuscated classes"
           value={formatNumber(stats.obfuscatedClasses)}
           accent={stats.obfuscatedClasses > 0 ? 'warn' : undefined}
         />
         <StatTile
-          label="Max. entropie"
+          label="Max entropy"
           value={stats.maxEntropy.toFixed(2)}
           accent={stats.maxEntropy >= 7.5 ? 'warn' : undefined}
         />
-        <StatTile label="Nalezených URL" value={formatNumber(stats.urlCount)} />
+        <StatTile label="URLs found" value={formatNumber(stats.urlCount)} />
         <StatTile
-          label="Shod s IoC databází"
+          label="Known IoC matches"
           value={formatNumber(stats.knownIocHits)}
           accent={stats.knownIocHits > 0 ? 'danger' : undefined}
         />
-        <StatTile label="Doba analýzy" value={`${formatNumber(stats.scanMs)} ms`} />
+        <StatTile label="Analysis time" value={`${formatNumber(stats.scanMs)} ms`} />
       </section>
 
       <section className="panel">
         <div className="section-head">
           <h3 className="section-title">
-            Nálezy <span className="count-pill">{findings.length}</span>
+            Findings <span className="count-pill">{findings.length}</span>
           </h3>
         </div>
         {findings.length === 0 ? (
           <p className="empty-note">
-            Žádné nálezy. Statická analýza nenašla známé vzory malwaru, obfuskace ani skryté payloady.
+            No findings. Static analysis found no known malware patterns, obfuscation or hidden payloads.
           </p>
         ) : (
           <div className="findings-list">
@@ -174,9 +174,9 @@ export default function ReportView({ report }: { report: Report }) {
       <section className="panel">
         <div className="section-head">
           <h3 className="section-title">
-            IoC – indikátory <span className="count-pill">{iocs.length}</span>
+            IoCs – indicators <span className="count-pill">{iocs.length}</span>
           </h3>
-          <span className="section-hint">domény, URL, kontrakty, UUID, cesty</span>
+          <span className="section-hint">domains, URLs, contracts, UUIDs, paths</span>
         </div>
         <IocTable iocs={iocs} />
       </section>
@@ -184,16 +184,16 @@ export default function ReportView({ report }: { report: Report }) {
       <section className="panel">
         <div className="section-head">
           <h3 className="section-title">
-            Obsah archivu <span className="count-pill">{stats.entries}</span>
+            Archive contents <span className="count-pill">{stats.entries}</span>
           </h3>
-          <span className="section-hint">největších {entries.length} souborů</span>
+          <span className="section-hint">largest {entries.length} files</span>
         </div>
         <EntriesTable entries={entries} />
       </section>
 
       <p className="report-foot mono">
-        SHA-256 {shortHash(report.sha256, 24)} · {stats.classes} tříd · {formatBytes(stats.totalUncompressed)} po
-        rozbalení
+        SHA-256 {shortHash(report.sha256, 24)} · {stats.classes} classes · {formatBytes(stats.totalUncompressed)}{' '}
+        unpacked
       </p>
     </div>
   );

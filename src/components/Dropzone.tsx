@@ -93,11 +93,11 @@ export default function Dropzone({ onFile, disabled = false, compact = false }: 
             <ShieldPlus />
           </span>
           <div className="dz-compact-copy">
-            <strong>Přetáhni sem další JAR</strong>
-            <span>nebo ho vyber z disku – soubor zůstane jen v tvém prohlížeči</span>
+            <strong>Drop another JAR here</strong>
+            <span>or pick one from disk – the file stays in your browser only</span>
           </div>
           <button type="button" className="btn btn-ghost" onClick={openPicker} disabled={disabled}>
-            Vybrat soubor
+            Choose file
           </button>
         </div>
       ) : (
@@ -105,16 +105,16 @@ export default function Dropzone({ onFile, disabled = false, compact = false }: 
           <span className="dz-icon" aria-hidden="true">
             <ShieldPlus />
           </span>
-          <span className="dz-title">{over ? 'Pusť soubor pro analýzu' : 'Přetáhni Minecraft JAR sem'}</span>
-          <span className="dz-sub">nebo klikni pro výběr souboru · .jar / .zip · max 256 MB</span>
+          <span className="dz-title">{over ? 'Drop the file to analyze' : 'Drop a Minecraft JAR here'}</span>
+          <span className="dz-sub">or click to choose a file · .jar / .zip · max 256 MB</span>
           <span className="dz-badge">
-            <LockIcon /> Analýza běží lokálně – soubor se nikam nenahrává
+            <LockIcon /> Analysis runs locally – nothing is uploaded
           </span>
         </button>
       )}
       {over && (
         <div className="dz-overlay" aria-hidden="true">
-          <span>{compact ? 'Pusť pro analýzu' : 'Pusť soubor sem'}</span>
+          <span>{compact ? 'Drop to analyze' : 'Drop the file here'}</span>
         </div>
       )}
     </div>

@@ -54,7 +54,7 @@ export async function sha256Hex(data: Uint8Array): Promise<string> {
   return s;
 }
 
-/** Najde data přilepená za PNG IEND (steganografie). */
+/** Finds data appended after PNG IEND (steganography). */
 function pngTrailingBytes(data: Uint8Array): number {
   if (data.length < 16) return 0;
   const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -73,11 +73,11 @@ function pngTrailingBytes(data: Uint8Array): number {
 }
 
 function lintText(text: string): string {
-  // odřízni extrémně dlouhé binární smetí, ale zachovej strings
+  // trim extremely long binary garbage but keep strings
   return text.length > MAX_TEXT_CHARS ? text.slice(0, MAX_TEXT_CHARS) : text;
 }
 
-/** Krátký čitelný výstřižek okolo nálezu (deobfuskované stringy jsou slepené bez mezer). */
+/** Short readable snippet around a finding (deobfuscated strings are glued together without spaces). */
 function snippetAround(text: string, index: number, matchLen: number): string {
   const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ');
   const before = clean(text.slice(Math.max(0, index - 34), index)).trimStart();
@@ -118,7 +118,7 @@ function isPlausibleHost(host: string): boolean {
   return /^[a-z]{2,24}$/i.test(tld);
 }
 
-/** Odřízne slepené smetí za příponou souboru v cestě URL (deobfuskované stringy bez mezer). */
+/** Trims glued garbage after a file extension in a URL path (deobfuscated strings without spaces). */
 function trimGluedUrlPath(u: string): string {
   return u.replace(
     /(\.(?:png|jpe?g|gif|webp|ico|svg|json|txt|html?|php|js|css|zip|jar|exe|dll|bin|dat))[A-Za-z0-9_].*$/i,
@@ -171,12 +171,12 @@ interface RuleDef {
 const RULES: RuleDef[] = [
   {
     id: 'mc-session-theft',
-    title: 'Krádež Minecraft session (username, UUID, accessToken)',
+    title: 'Minecraft session theft (username, UUID, accessToken)',
     severity: 'critical',
     weight: 45,
-    category: 'Krádež účtu',
+    category: 'Account theft',
     description:
-      'Kód čte přihlašovací session hráče (accessToken, UUID, username) – typický cíl stealerů Minecraft účtů.',
+      "Code reads the player's login session (accessToken, UUID, username) – a typical target of Minecraft account stealers.",
     run: (c) =>
       matches(
         /getAccessToken|\baccessToken\b|field_1983|launcher_accounts(?:\.json)?|launcher_profiles(?:\.json)?|minecraftservices\.com\/(?:authentication|join)|session\.minecraftservices\.com/i,
@@ -186,12 +186,12 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'mc-session-access',
-    title: 'Práce se session hráče (getSession / nick / UUID)',
+    title: 'Player session access (getSession / nick / UUID)',
     severity: 'low',
     weight: 6,
-    category: 'Krádež účtu',
+    category: 'Account theft',
     description:
-      'Kód čte session hráče (getSession, getUsername, getUuidOrNull). Samo o sobě je to běžné u modů zobrazujících nick, ale stealeři to kombinují s odesíláním dat.',
+      'Code reads the player session (getSession, getUsername, getUuidOrNull). On its own this is common in mods that show the nick, but stealers combine it with data exfiltration.',
     run: (c) => {
       const weak = matches(/\b(?:getUuidOrNull|SessionUser|refresh_token|method_1674|method_1676)\b/, c.text, 3);
       const hasGetSession = /getSession|field_1700|method_1548|getUsername/.test(c.text);
@@ -203,12 +203,12 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'stealer-artifacts',
-    title: 'Stealer / stahovaný Python payload',
+    title: 'Stealer / downloaded Python payload',
     severity: 'critical',
     weight: 40,
     category: 'Stealer',
     description:
-      'Stringy a názvy odpovídají stealeru: AppHost, main.py, portable runtime, krádež browserích dat nebo krypto peněženek.',
+      'Strings and names match a stealer: AppHost, main.py, portable runtime, theft of browser data or crypto wallets.',
     run: (c) =>
       matches(
         /(?:\bstealer\b|AppHost|main\.py|portable runtime|Spawning stealer|Login Data|Local State|seed phrase|metamask|phantom wallet|exodus wallet)/i,
@@ -217,12 +217,12 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'process-exec',
-    title: 'Spouštění externích procesů',
+    title: 'Launching external processes',
     severity: 'medium',
     weight: 14,
-    category: 'Spuštění kódu',
+    category: 'Code execution',
     description:
-      'Kód používá ProcessBuilder / Runtime.exec / powershell / cmd.exe. u modu, který má jen renderovat ve hře, je to silně podezřelé.',
+      'Code uses ProcessBuilder / Runtime.exec / powershell / cmd.exe. In a mod that should only render in-game, this is highly suspicious.',
     run: (c) =>
       matches(
         /ProcessBuilder|Runtime\.getRuntime\(\)\.exec|java\/lang\/ProcessBuilder|powershell(?:\.exe)?\b|cmd\.exe\s*\/c|-enc(?:odedcommand)?\b/i,
@@ -231,12 +231,12 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'cracked-build',
-    title: 'Cracknutý / patchnutý build (auth bypass)',
+    title: 'Cracked / patched build (auth bypass)',
     severity: 'high',
     weight: 30,
-    category: 'Cizí / neznámý build',
+    category: 'Third-party / unknown build',
     description:
-      'Kód obsahuje markery auth bypassu nebo reverzního inženýrství („Bypassing Auth“, „Reverse Engineered by“, blokování API autora). Původní binárka byla upravena cizí osobou – nemusí obsahovat jen deklarované funkce.',
+      'Code contains auth-bypass or reverse-engineering markers ("Bypassing Auth", "Reverse Engineered by", blocking the author\'s API). The original binary was modified by a third party and may contain more than the advertised features.',
     run: (c) =>
       matches(
         /Bypassing Auth|Successfully Reverse Engineered|Reverse Engineered by|Cracked by|Auth(?:entication)? Bypass|bypass(?:ing)? (?:auth|license|premium)|Blocking api\.[A-Za-z0-9.-]+/i,
@@ -246,22 +246,22 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'unsafe-memory',
-    title: 'sun.misc.Unsafe (obcházení konstruktorů)',
+    title: 'sun.misc.Unsafe (constructor bypass)',
     severity: 'medium',
     weight: 10,
-    category: 'Evasivní techniky',
+    category: 'Evasion techniques',
     description:
-      'Kód volá sun.misc.Unsafe (allocateInstance / theUnsafe) – typické pro loadery a cracky, které instancují třídy bez konstruktorů a mimo standardní pravidla JVM.',
+      'Code calls sun.misc.Unsafe (allocateInstance / theUnsafe) – typical of loaders and cracks that instantiate classes without constructors and outside standard JVM rules.',
     run: (c) => {
-      // Netty, LWJGL, JNA a další knihovny používají Unsafe běžně – bereme jen třídy mimo ně.
+      // Netty, LWJGL, JNA and other libraries use Unsafe routinely – only consider classes outside them.
       const LIB_PATH = /^(?:io\/netty|org\/lwjgl|com\/sun\/jna|net\/java\/dev\/jna|org\/sqlite|org\/bytedeco|com\/google|org\/apache|it\/unimi|net\/minecraft|com\/mojang|org\/spongepowered|net\/fabricmc)\//i;
       const out: string[] = [];
       for (const cl of c.classes) {
         if (LIB_PATH.test(cl.name)) continue;
         const all = [...cl.utf8, ...cl.classRefs, ...cl.methodRefs.map((m) => m.owner)].join('\n');
         if (!/sun[./]misc[./]Unsafe/.test(all)) continue;
-        // copyMemory / getAddress používají i běžné knihovny (Sodium MemoryIntrinsics, Netty…) –
-        // bereme jen obcházení konstruktoru (allocateInstance) nebo generování tříd za běhu.
+        // copyMemory / getAddress are used by common libraries too (Sodium MemoryIntrinsics, Netty…) –
+        // only count constructor bypass (allocateInstance) or runtime class generation.
         if (!/allocateInstance|defineAnonymousClass/.test(all)) continue;
         out.push(`${cl.name}: ${matches(/sun[./]misc[./]Unsafe|allocateInstance|theUnsafe|defineAnonymousClass/, all, 2).join(', ')}`);
       }
@@ -270,12 +270,12 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'blockchain-doh-c2',
-    title: 'C2 přes blockchain a DNS-over-HTTPS',
+    title: 'C2 via blockchain and DNS-over-HTTPS',
     severity: 'high',
     weight: 32,
-    category: 'C2 infrastruktura',
+    category: 'C2 infrastructure',
     description:
-      'Adresa serveru se získává z chytrého kontraktu (eth_call nad Polygon RPC) nebo DNS-over-HTTPS (cloudflare-dns) – typická snaha utajit C2 před blacklisty.',
+      'The server address is retrieved from a smart contract (eth_call via Polygon RPC) or DNS-over-HTTPS (cloudflare-dns) – a typical attempt to hide C2 from blocklists.',
     run: (c) =>
       matches(
         /dns-query|cloudflare-dns\.com|eth_call|eth_getLogs|eth_blockNumber|polygon-mainnet|polygon-rpc|polygon\.drpc|api\.zan\.top|quiknode\.pro|publicnode\.com|1rpc\.io\/(?:matic|eth)|drpc\.org/i,
@@ -284,12 +284,12 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'exfil-endpoints',
-    title: 'Exfiltrační endpointy / C2',
+    title: 'Exfiltration endpoints / C2',
     severity: 'high',
     weight: 30,
-    category: 'C2 infrastruktura',
+    category: 'C2 infrastructure',
     description:
-      'Nalezeny endpointy pro odesílání dat (session, logy) nebo telemetrické hlavičky typické pro malware.',
+      'Found endpoints for sending data (session, logs) or telemetry headers typical of malware.',
     run: (c) =>
       matches(
         /\/shard\/|\/cdn\/v\d+\/|prefireMc|submitMinecraftLog|prefireId|discord\.com\/api\/webhooks|api\.telegram\.org|X-Edge-Cache-Revalidate|executionEnvironment/i,
@@ -298,12 +298,12 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'mc-log-exfil',
-    title: 'Krádež a odesílání Minecraft logů',
+    title: 'Minecraft log theft and upload',
     severity: 'medium',
     weight: 15,
-    category: 'Exfiltrace dat',
+    category: 'Data exfiltration',
     description:
-      'Kód čte latest.log / ukládá spawn.log nebo používá skrytou složku NtProfileIndex v LOCALAPPDATA.',
+      'Code reads latest.log / writes spawn.log or uses the hidden NtProfileIndex folder in LOCALAPPDATA.',
     run: (c) => {
       const stealer = matches(
         /submitMinecraftLog|NtProfileIndex|AppHost_stealer\.log|DetachedLog|(?:^|[^A-Za-z])spawn\.log/i,
@@ -311,7 +311,7 @@ const RULES: RuleDef[] = [
         4,
       );
       if (stealer.length > 0) return stealer;
-      // Samotné latest.log je u cheatů běžné (mazání stop) – bereme jen ve stejné třídě s odesíláním dat.
+      // latest.log alone is common in cheats (clearing traces) – only count it in the same class as data sending.
       const leakers = c.classes.filter((cl) => {
         const txt = [...cl.utf8, ...cl.rebuilt, ...cl.methodRefs.map((m) => m.owner)].join('\n');
         return /latest\.log/i.test(txt) && /submitMinecraftLog|\/shard\/|webhook|multipart\/form-data|HttpURLConnection|URLConnection/i.test(txt);
@@ -324,12 +324,12 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'defense-evasion',
-    title: 'Vypínání obrany / anti-debug',
+    title: 'Disabling defenses / anti-debug',
     severity: 'high',
     weight: 24,
-    category: 'Evasivní techniky',
+    category: 'Evasion techniques',
     description:
-      'Kód se snaží vypnout Defender (Add-MpPreference, exclusions) nebo detekovat debugger.',
+      'Code tries to disable Defender (Add-MpPreference, exclusions) or detect a debugger.',
     run: (c) =>
       matches(
         /Add-MpPreference|ExclusionPath|ExclusionProcess|DisableRealtimeMonitoring|IsDebuggerPresent|CheckRemoteDebuggerPresent|NtQueryInformationProcess/i,
@@ -338,11 +338,11 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'persistence',
-    title: 'Perzistence po restartu',
+    title: 'Persistence across restarts',
     severity: 'medium',
     weight: 16,
-    category: 'Perzistence',
-    description: 'Záznam do Run klíče registru, naplánovaná úloha nebo složka Startup.',
+    category: 'Persistence',
+    description: 'Run registry key entry, scheduled task or Startup folder.',
     run: (c) =>
       matches(
         /CurrentVersion\\\\Run\b|schtasks|TaskScheduler|\\\\Startup\\\\|reg\s+add\s+HKCU/i,
@@ -351,12 +351,12 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'native-load',
-    title: 'Načítání nativního kódu / instrumentace JVM',
+    title: 'Native code loading / JVM instrumentation',
     severity: 'low',
     weight: 8,
-    category: 'Spuštění kódu',
+    category: 'Code execution',
     description:
-      'System.loadLibrary, Java agent (agentmain/premain) nebo Attach API – možné načtení nativní knihovny nebo injection.',
+      'System.loadLibrary, Java agent (agentmain/premain) or Attach API – possible native library loading or injection.',
     run: (c) =>
       matches(
         /System\.loadLibrary|System\.load\(|NativeLibrary|loadLibrary|agentmain|premain|com\/sun\/tools\/attach|java\/lang\/instrument/i,
@@ -365,46 +365,46 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'crypto-ops',
-    title: 'Kryptografické operace',
+    title: 'Cryptographic operations',
     severity: 'low',
     weight: 6,
-    category: 'Ochrana payloadu',
-    description: 'AES/GCM, SecretKeySpec nebo PBKDF2 – typické pro dešifrování zabaleného payloadu.',
+    category: 'Payload protection',
+    description: 'AES/GCM, SecretKeySpec or PBKDF2 – typical for decrypting a packed payload.',
     run: (c) =>
       matches(/javax\/crypto|SecretKeySpec|AES\/GCM|ChaCha20|PBKDF2/i, c.text, 4),
   },
   {
     id: 'trust-all-tls',
-    title: 'Vlastní X509TrustManager (ignorování TLS certifikátů)',
+    title: 'Custom X509TrustManager (ignoring TLS certificates)',
     severity: 'medium',
     weight: 12,
-    category: 'Evasivní techniky',
+    category: 'Evasion techniques',
     description:
-      'Mod implementuje TrustManager, který přijímá jakýkoli certifikát bez ověření – typicky kvůli ignorování neplatných TLS certifikátů C2 serveru. Ověřený pinning (porovnání otisku klíče) sem nepatří.',
+      'The mod implements a TrustManager that accepts any certificate without validation – typically to ignore invalid TLS certificates of a C2 server. Verified pinning (key fingerprint comparison) is not counted here.',
     run: (c) => {
       const out: string[] = [];
       for (const cl of c.classes) {
         const all = [...cl.utf8, ...cl.classRefs, ...cl.methodRefs.map((m) => `${m.owner}.${m.name}`)].join('\n');
         if (!all.includes('javax/net/ssl/X509TrustManager')) continue;
-        // pinning / validace certifikátu volá getPublicKey, getEncoded, getNotAfter, MessageDigest, hash, equals…
+        // pinning / certificate validation calls getPublicKey, getEncoded, getNotAfter, MessageDigest, hash, equals…
         const calls = cl.methodRefs.map((m) => `${m.owner}.${m.name}`).join('\n');
         const verifies =
           /getPublicKey|getEncoded|checkValidity|getNotAfter|getNotBefore|MessageDigest|Signature|KeyStore|HexFormat|fingerprint|sha256|isValid|\.verify\b|\.equals\b|\.hash\b/i.test(
             calls,
           );
-        if (!verifies) out.push(`${cl.name} – checkServerTrusted bez ověření certifikátu`);
+        if (!verifies) out.push(`${cl.name} – checkServerTrusted without certificate validation`);
       }
       return out.slice(0, 4);
     },
   },
   {
     id: 'reflection-abuse',
-    title: 'Reflexivní přístup k privatním polím/metodám',
+    title: 'Reflective access to private fields/methods',
     severity: 'low',
     weight: 6,
-    category: 'Obfuskace',
+    category: 'Obfuscation',
     description:
-      'Kód volá forName/getDeclaredFields/getDeclaredMethods a setAccessible – běžné u loaderů, které se snaží schovat přístup k session nebo Minecraftu.',
+      'Code calls forName/getDeclaredFields/getDeclaredMethods and setAccessible – common in loaders that try to hide access to the session or Minecraft.',
     run: (c) => {
       const hasRefl = /forName/.test(c.text) && /getDeclaredMethods|getDeclaredFields/.test(c.text) && /setAccessible/.test(c.text);
       return hasRefl ? matches(/getDeclaredMethods|getDeclaredFields|forName|setAccessible/, c.text, 3) : [];
@@ -412,11 +412,11 @@ const RULES: RuleDef[] = [
   },
   {
     id: 'base64',
-    title: 'Base64 dekódování',
+    title: 'Base64 decoding',
     severity: 'low',
     weight: 4,
-    category: 'Obfuskace',
-    description: 'Kód používá java.util.Base64.Decoder – často k ukrytí payloadu nebo konfigurace.',
+    category: 'Obfuscation',
+    description: 'Code uses java.util.Base64.Decoder – often to hide a payload or configuration.',
     run: (c) =>
       [...c.classRefSet].filter((r) => r === 'java/util/Base64').map(() => 'java/util/Base64'),
   },
@@ -450,12 +450,12 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
       },
     });
   } catch (e) {
-    throw new Error('Soubor není platný ZIP/JAR (nebo je poškozený).');
+    throw new Error('The file is not a valid ZIP/JAR (or it is corrupted).');
   }
 
   const names = Object.keys(unzipped).sort();
   if (names.length === 0) {
-    throw new Error('Archiv je prázdný.');
+    throw new Error('The archive is empty.');
   }
 
   const classes: ClassAnalysis[] = [];
@@ -550,14 +550,14 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
     entries.push({
       name,
       size: bytes.length,
-      compressedSize: bytes.length, // přibližně – fflate už má rozbaleno
+      compressedSize: bytes.length, // approximate – fflate already has it unpacked
       entropy: Math.round(entropy * 1000) / 1000,
       kind,
       flag,
     });
   }
 
-  // text pro regex rules: UTF8 konstanty + deobfuskované stringy + metadata + jména souborů
+  // text for regex rules: UTF8 constants + deobfuscated strings + metadata + file names
   for (const s of stringSet) {
     if (s.length >= 3 && textLen < MAX_TEXT_CHARS) {
       textParts.push(s);
@@ -601,33 +601,33 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
   // ---------- findings ----------
   const findings: Finding[] = [];
 
-  // známé IoC
+  // known IoCs
   const knownEvidence: string[] = [];
   const knownHash = KNOWN_BAD_SHA256.find((h) => h.sha256 === sha256.toLowerCase());
-  if (knownHash) knownEvidence.push(`SHA-256 přesně odpovídá známému vzorku: ${knownHash.label}`);
+  if (knownHash) knownEvidence.push(`SHA-256 exactly matches a known sample: ${knownHash.label}`);
   for (const [dom, label] of Object.entries(KNOWN_BAD_DOMAINS)) {
-    if (rawText.toLowerCase().includes(dom)) knownEvidence.push(`doména ${dom} – ${label}`);
+    if (rawText.toLowerCase().includes(dom)) knownEvidence.push(`domain ${dom} – ${label}`);
   }
   for (const [con, label] of Object.entries(KNOWN_BAD_CONTRACTS)) {
-    if (rawText.toLowerCase().includes(con)) knownEvidence.push(`kontrakt ${con} – ${label}`);
+    if (rawText.toLowerCase().includes(con)) knownEvidence.push(`contract ${con} – ${label}`);
   }
   for (const [uuid, label] of Object.entries(KNOWN_BAD_UUIDS)) {
     if (rawText.toLowerCase().includes(uuid)) knownEvidence.push(`UUID ${uuid} – ${label}`);
   }
   for (const s of KNOWN_BAD_STRINGS) {
     if (rawText.includes(s) && !knownEvidence.some((e) => e.includes(s))) {
-      knownEvidence.push(`řetězec "${s}"`);
+      knownEvidence.push(`string "${s}"`);
     }
   }
   if (knownEvidence.length > 0) {
     findings.push({
       id: 'known-sample',
-      title: 'Známý malware (shoda s databází IoC)',
+      title: 'Known malware (IoC database match)',
       severity: 'critical',
       weight: 100,
-      category: 'Známý vzorek',
+      category: 'Known sample',
       description:
-        'Soubor nebo jeho obsah odpovídá známému škodlivému vzorku z naší databáze (Krypton 5.5 – Fabric stealer / RAT loader).',
+        'The file or its content matches a known malicious sample from our database (Krypton 5.5 – Fabric stealer / RAT loader).',
       evidence: knownEvidence.slice(0, 8),
     });
   }
@@ -653,7 +653,7 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
     }
   }
 
-  // kombinace: rozbalení archivu + spuštění procesu v téže třídě
+  // combination: archive unpacking + process execution in the same class
   const unpackExecClasses = classes.filter((c) => {
     const refs = new Set([...c.classRefs, ...c.methodRefs.map((m) => m.owner)]);
     const txt = [...c.utf8, ...c.rebuilt].join('\n');
@@ -666,20 +666,20 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
   if (unpackExecClasses.length > 0) {
     findings.push({
       id: 'unpack-exec',
-      title: 'Kombinace: rozbalení payloadu + spuštění procesu',
+      title: 'Combination: payload unpacking + process execution',
       severity: 'critical',
       weight: 30,
-      category: 'Spuštění kódu',
+      category: 'Code execution',
       description:
-        'Stejná třída používá ZipInputStream/Inflater a zároveň ProcessBuilder/Runtime.exec – typický řetěz: rozbal payload → spusť ho.',
+        'The same class uses ZipInputStream/Inflater and ProcessBuilder/Runtime.exec – the classic chain: unpack payload → run it.',
       evidence: [
-        ...unpackExecClasses.slice(0, 3).map((c) => `třída ${c.name}`),
+        ...unpackExecClasses.slice(0, 3).map((c) => `class ${c.name}`),
         ...matches(/Inflater|ZipInputStream|ProcessBuilder|Runtime\.getRuntime\(\)\.exec/, rawText, 3),
       ],
     });
   }
 
-  // obfuskace přes i2c
+  // obfuscation via i2c
   const i2cTotal = classes.reduce((a, c) => a + c.i2cCount, 0);
   const appendAfterI2c = classes.reduce((a, c) => a + c.appendAfterI2c, 0);
   if (i2cTotal >= 20) {
@@ -691,64 +691,64 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
       .map((c) => `${c.name} (${c.i2cCount}×)`);
     findings.push({
       id: 'i2c-obfuscation',
-      title: 'Aritmetická obfuskace stringů (i2c + append)',
+      title: 'Arithmetic string obfuscation (i2c + append)',
       severity: severe ? 'high' : 'medium',
       weight: severe ? 20 : 10,
-      category: 'Obfuskace',
+      category: 'Obfuscation',
       description:
-        'Stringy se skládají znak po znaku z aritmetických konstant (sipush/ldc + isub/ixor + i2c). Tímto způsobem obfuskátory skrývají URL, názvy API i session payload.',
+        'Strings are assembled character by character from arithmetic constants (sipush/ldc + isub/ixor + i2c). Obfuscators hide URLs, API names and session payloads this way.',
       evidence: [
-        `${i2cTotal} instrukcí i2c v ${classes.filter((c) => c.i2cCount > 0).length} třídách`,
-        `append volané po i2c: ${appendAfterI2c}×`,
+        `${i2cTotal} i2c instructions in ${classes.filter((c) => c.i2cCount > 0).length} classes`,
+        `append calls after i2c: ${appendAfterI2c}×`,
         ...top,
       ],
     });
   }
 
-  // obfuskované názvy tříd
+  // obfuscated class names
   const obfClasses = classes.filter((c) => c.looksObfuscated);
   if (obfClasses.length > 0) {
     findings.push({
       id: 'obfuscated-names',
-      title: 'Obfuskované názvy tříd',
+      title: 'Obfuscated class names',
       severity: 'medium',
       weight: 10,
-      category: 'Obfuskace',
+      category: 'Obfuscation',
       description:
-        'Třídy mají náhodné názvy (podtržítka, shluky souhlásek, mix velikosti písmen), které neodpovídají běžnému modu.',
+        'Classes have random names (underscores, consonant clusters, mixed case) that do not match a normal mod.',
       evidence: obfClasses.slice(0, 6).map((c) => c.name),
     });
   }
 
-  // binární payloady
+  // binary payloads
   const highEntropy = blobs.filter((b) => b.flag === 'high-entropy');
   if (highEntropy.length > 0) {
     const total = highEntropy.reduce((a, b) => a + b.size, 0);
     findings.push({
       id: 'encrypted-payload',
-      title: 'Šifrovaný / zabalený payload uvnitř JARu',
+      title: 'Encrypted / packed payload inside the JAR',
       severity: total >= 1024 * 512 ? 'critical' : 'high',
       weight: 30,
       category: 'Payload',
       description:
-        'Neočekávaný soubor s entropií blízkou náhodné (≥ 7,5 bit/byte) – obvykle šifrovaný nebo zkomprimovaný druhý stupeň malwaru.',
+        'Unexpected file with near-random entropy (≥ 7.5 bit/byte) – usually an encrypted or compressed second-stage malware payload.',
       evidence: highEntropy
         .slice(0, 5)
-        .map((b) => `${b.name} – ${(b.size / 1024 / 1024).toFixed(2)} MB, entropie ${b.entropy.toFixed(3)}`),
+        .map((b) => `${b.name} – ${(b.size / 1024 / 1024).toFixed(2)} MB, entropy ${b.entropy.toFixed(3)}`),
     });
   }
   const pngStego = blobs.filter((b) => b.flag === 'png-stego');
   if (pngStego.length > 0) {
     findings.push({
       id: 'png-stego',
-      title: 'Data přilepená za PNG (steganografie)',
+      title: 'Data appended after PNG (steganography)',
       severity: 'medium',
       weight: 18,
       category: 'Payload',
       description:
-        'Za koncem PNG obrázku (IEND) jsou kilobajty dat – běžná technika pro ukrytí dalšího stupně nebo konfigurace.',
+        'Kilobytes of data sit after the end of a PNG image (IEND) – a common technique for hiding another stage or configuration.',
       evidence: pngStego.map(
-        (b) => `${b.name} – ${b.trailing ? (b.trailing / 1024).toFixed(0) : '?'} KB dat za IEND`,
+        (b) => `${b.name} – ${b.trailing ? (b.trailing / 1024).toFixed(0) : '?'} KB of data after IEND`,
       ),
     });
   }
@@ -756,18 +756,18 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
   if (largeOpaque.length > 0) {
     findings.push({
       id: 'large-opaque-asset',
-      title: 'Velký neznámý soubor v modu',
+      title: 'Large unknown file in the mod',
       severity: 'high',
       weight: 16,
       category: 'Payload',
       description:
-        'V JARu je velký soubor s neobvyklou příponou (.tmp/.bin/.dat apod.), který nepatří k běžným assetům modu.',
+        'The JAR contains a large file with an unusual extension (.tmp/.bin/.dat etc.) that does not belong to normal mod assets.',
       evidence: largeOpaque
         .slice(0, 5)
-        .map((b) => `${b.name} – ${(b.size / 1024 / 1024).toFixed(2)} MB, entropie ${b.entropy.toFixed(3)}`),
+        .map((b) => `${b.name} – ${(b.size / 1024 / 1024).toFixed(2)} MB, entropy ${b.entropy.toFixed(3)}`),
     });
   }
-  // nativní knihovny LWJGL/JNA a podobné jsou v pořádku – bereme jen skripty nebo neznámé binárky
+  // LWJGL/JNA and similar native libraries are fine – only count scripts or unknown binaries
   const LIB_NATIVE_PATH = /(?:^|\/)(?:org\/lwjgl|org\/lwjgl3|com\/sun\/jna|net\/java\/dev\/jna|org\/sqlite|io\/netty|org\/bytedeco)\//i;
   const NATIVE_LIB_EXT = /\.(dll|so|dylib|jnilib)$/i;
   const natives = entries.filter(
@@ -776,16 +776,16 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
   if (natives.length > 0) {
     findings.push({
       id: 'native-binary',
-      title: 'Nativní binárky / skripty v JARu',
+      title: 'Native binaries / scripts in the JAR',
       severity: 'medium',
       weight: 10,
       category: 'Payload',
-      description: 'JAR obsahuje DLL/SO/EXE nebo skripty, které se mohou spustit mimo JVM.',
+      description: 'The JAR contains DLL/SO/EXE files or scripts that can run outside the JVM.',
       evidence: natives.slice(0, 6).map((n) => `${n.name} (${n.size} B)`),
     });
   }
 
-  // skrytý Main-Class mimo fabric entrypoint
+  // hidden Main-Class differing from the Fabric entrypoint
   if (
     manifestInfo?.mainClass &&
     manifestInfo.entrypoint &&
@@ -793,12 +793,12 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
   ) {
     findings.push({
       id: 'hidden-main-class',
-      title: 'Main-Class neodpovídá Fabric entrypointu',
+      title: 'Main-Class does not match the Fabric entrypoint',
       severity: 'low',
       weight: 6,
-      category: 'Struktura JARu',
+      category: 'JAR structure',
       description:
-        'Manifest deklaruje jinou Main-Class, než je entrypoint ve fabric.mod.json. Mod se tváří jako Fabric mod, ale má skrytý spouštěcí bod.',
+        'The manifest declares a different Main-Class than the entrypoint in fabric.mod.json. The mod pretends to be a Fabric mod but has a hidden launch point.',
       evidence: [
         `Manifest Main-Class: ${manifestInfo.mainClass}`,
         `Fabric entrypoint: ${manifestInfo.entrypoint}`,
@@ -817,7 +817,7 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
   };
 
   if (knownEvidence.length > 0) {
-    pushIoc({ type: 'hash', value: sha256, note: knownHash ? knownHash.label : 'shoda se známým vzorkem', known: true });
+    pushIoc({ type: 'hash', value: sha256, note: knownHash ? knownHash.label : 'match with a known sample', known: true });
   }
   for (const [dom, label] of Object.entries(KNOWN_BAD_DOMAINS)) {
     if (rawText.toLowerCase().includes(dom)) pushIoc({ type: 'domain', value: dom, note: label, known: true });
@@ -829,7 +829,7 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
     if (rawText.toLowerCase().includes(uuid)) pushIoc({ type: 'uuid', value: uuid, note: label, known: true });
   }
 
-  // URL: deobfuskované stringy bývají slepené, proto kandidáta dělíme před každým dalším "http(s)://"
+  // URLs: deobfuscated strings tend to be glued together, so split candidates before every next "http(s)://"
   const urlRe = /https?:\/\/[^\s"'<>\\)\]\}]+/gi;
   const urls = new Set<string>();
   let um: RegExpExecArray | null;
@@ -844,7 +844,7 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
         u = parsed.href.replace(/\/$/, '');
         urls.add(u);
       } catch {
-        // neplatná URL – přeskoč
+        // invalid URL – skip
       }
     }
   }
@@ -867,11 +867,11 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
   if (suspiciousUrls.length > 0) {
     findings.push({
       id: 'suspicious-urls',
-      title: 'Podezřelé URL (IP adresa, HTTP, riziková TLD)',
+      title: 'Suspicious URLs (IP address, HTTP, risky TLD)',
       severity: 'medium',
       weight: 12,
-      category: 'C2 infrastruktura',
-      description: 'Kód obsahuje URL na raw IP, přes nešifrované HTTP nebo na rizikové TLD (.st, .ru, .xyz, .top…).',
+      category: 'C2 infrastructure',
+      description: 'Code contains URLs pointing at a raw IP, over unencrypted HTTP or to risky TLDs (.st, .ru, .xyz, .top…).',
       evidence: suspiciousUrls.slice(0, 6),
     });
   }
@@ -894,13 +894,13 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
     }
   }
 
-  // deobfuskované stringy jsou slepené, proto bez hranic slov – hledáme konkrétní názvy souborů/složek
+  // deobfuscated strings are glued together, so no word boundaries – we look for specific file/folder names
   const pathRe =
     /NtProfileIndex(?:[\\/][A-Za-z0-9_.-]+)?|AppHost(?:_stealer)?(?:\.exe|\.log)?|spawn\.log|main\.py|launcher_accounts\.json|launcher_profiles\.json|latest\.log/g;
   let pm: RegExpExecArray | null;
   while ((pm = pathRe.exec(rawText)) !== null && iocs.length < 160) {
     const val = pm[0].trim();
-    if (val.length >= 4) pushIoc({ type: 'path', value: val, note: 'cesta / soubor používaný malwarem' });
+    if (val.length >= 4) pushIoc({ type: 'path', value: val, note: 'path / file used by malware' });
   }
 
   const uuidRe = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
@@ -911,18 +911,18 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
     if (!KNOWN_BAD_UUIDS[id]) pushIoc({ type: 'uuid', value: id });
   }
 
-  // ---------- whitelist známých bezpečných buildů ----------
+  // ---------- whitelist of known safe builds ----------
   const knownGood = KNOWN_GOOD_SHA256.find((h) => h.sha256 === sha256.toLowerCase());
   if (knownGood) {
     findings.length = 0;
     findings.push({
       id: 'known-good',
-      title: 'Známý bezpečný build (whitelist)',
+      title: 'Known safe build (whitelist)',
       severity: 'info',
       weight: 0,
       category: 'Whitelist',
       description:
-        'SHA-256 souboru přesně odpovídá ověřenému bezpečnému buildu z naší whitelistu. Whitelist platí jen na přesnou shodu hashe – jakákoli úprava souboru ho obejde.',
+        'The SHA-256 of the file exactly matches a verified safe build from our whitelist. The whitelist only applies to an exact hash match – any modification of the file bypasses it.',
       evidence: [knownGood.label, `SHA-256 ${sha256}`],
     });
     for (const ioc of iocs) {
@@ -930,10 +930,10 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
     }
   }
 
-  // ---------- skóre ----------
+  // ---------- score ----------
   const hasKnown = findings.some((f) => f.id === 'known-sample');
-  // Dvousečné indikátory (obfuskace, ProcessBuilder, nativní knihovny, crypto…): samy o sobě
-  // se běžně vyskytují i v legit obfuskovaných klientech, proto mají společný strop.
+  // Dual-use indicators (obfuscation, ProcessBuilder, native libraries, crypto…): they commonly
+  // appear in legitimate obfuscated clients too, so they share one cap.
   const DUAL_USE = new Set([
     'process-exec',
     'native-load',
@@ -970,22 +970,22 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
   let headline: string;
   let summary: string;
   if (verdict === 'malicious') {
-    headline = 'MALICIOUS – nespouštět';
+    headline = 'MALICIOUS – do not run';
     summary = hasKnown
-      ? `Soubor odpovídá známému malware (${KNOWN_BAD_SHA256.find((h) => h.sha256 === sha256)?.label ?? 'Krypton rodina'}). Detekováno ${findings.length} indikací (${counts.critical} kritických, ${counts.high} vysokých).`
-      : `Nalezeno ${findings.length} indikací (${counts.critical} kritických, ${counts.high} vysokých) odpovídajících stealeru / RAT loaderu. Skóre rizika ${score}/100.`;
+      ? `The file matches known malware (${KNOWN_BAD_SHA256.find((h) => h.sha256 === sha256)?.label ?? 'Krypton family'}). Detected ${findings.length} indicators (${counts.critical} critical, ${counts.high} high).`
+      : `Found ${findings.length} indicators (${counts.critical} critical, ${counts.high} high) matching a stealer / RAT loader. Risk score ${score}/100.`;
   } else if (verdict === 'suspicious') {
-    headline = 'SUSPICIOUS – buď opatrný';
-    summary = `Nalezeno ${findings.length} podezřelých indikací (skóre ${score}/100). Nemusí jít nutně o malware, ale nedoporučujeme soubor spouštět bez dalšího ověření.`;
+    headline = 'SUSPICIOUS – be careful';
+    summary = `Found ${findings.length} suspicious indicators (score ${score}/100). It may not be malware, but we do not recommend running the file without further verification.`;
   } else if (knownGood) {
-    headline = 'CLEAN – známý bezpečný build';
-    summary = `SHA-256 odpovídá známému bezpečnému buildu: ${knownGood.label}. Na soubor se nevztahují žádné rizikové nálezy.`;
+    headline = 'CLEAN – known safe build';
+    summary = `SHA-256 matches a known safe build: ${knownGood.label}. No risky findings apply to this file.`;
   } else {
-    headline = 'CLEAN – bez zásadních nálezů';
+    headline = 'CLEAN – no significant findings';
     summary =
       findings.length === 0
-        ? 'Statická analýza nenašla žádné známé vzory malwaru, obfuskace ani payloady.'
-        : `Nalezeno jen ${findings.length} nízko-rizikových indikací (skóre ${score}/100).`;
+        ? 'Static analysis found no known malware patterns, obfuscation or payloads.'
+        : `Only ${findings.length} low-risk indicators found (score ${score}/100).`;
   }
 
   const maxEntropy = entries.reduce((a, e) => Math.max(a, e.entropy), 0);

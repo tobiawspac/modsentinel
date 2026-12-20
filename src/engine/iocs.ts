@@ -1,6 +1,6 @@
 /**
- * Kurátorovaná databáze známých IoC + rodiny chování.
- * Zdroje: vlastní statické analýzy vzorků (např. Krypton 5.5, 20. 12. 2026).
+ * Curated database of known IoCs and behaviour families.
+ * Sources: our own static analyses of samples (e.g. Krypton 5.5, 2026-12-20).
  */
 
 export interface KnownHash {
@@ -16,17 +16,17 @@ export const KNOWN_BAD_SHA256: KnownHash[] = [
 ];
 
 /**
- * Whitelist známých bezpečných buildů (naše knihovna / ověřené buildy).
- * Platí jen na přesnou shodu SHA-256 – jakákoli úprava souboru whitelist obejde.
+ * Whitelist of known safe builds (our own library / verified builds).
+ * Applies only to an exact SHA-256 match – any modification of the file bypasses it.
  */
 export const KNOWN_GOOD_SHA256: KnownHash[] = [
   {
     sha256: 'f10b31b072604f42175983bd9973449eb9990e310b078ae037e7af9980f9d844',
-    label: '67 Client 2.0.0 (sixsevenclient, vlastní build)',
+    label: '67 Client 2.0.0 (sixsevenclient, own build)',
   },
   {
     sha256: '0fbcabf608a0d9e3b21383fc05f9f7581ff756edc8dff647c12ba5f558951a76',
-    label: '67 Client 2.0.3 (sixsevenclient, vlastní build)',
+    label: '67 Client 2.0.3 (sixsevenclient, own build)',
   },
   {
     sha256: 'e4f6916ad6b48b6bd92e1cd6e27636b7dec27fb3fa9e862a5de8cf67556072c1',
@@ -35,12 +35,12 @@ export const KNOWN_GOOD_SHA256: KnownHash[] = [
 ];
 
 export const KNOWN_BAD_DOMAINS: Record<string, string> = {
-  'thisisafalsepositive.st': 'Krypton 5.5 – C2 pro exfiltraci session a logů',
+  'thisisafalsepositive.st': 'Krypton 5.5 – C2 for session and log exfiltration',
 };
 
 export const KNOWN_BAD_CONTRACTS: Record<string, string> = {
-  '0x9c0a507300fd902787bb193d80fca5ce6e1bff9a': 'Krypton 5.5 – Polygon kontrakt s adresou C2',
-  '0xce6d41de': 'Krypton 5.5 – marker v eth_call',
+  '0x9c0a507300fd902787bb193d80fca5ce6e1bff9a': 'Krypton 5.5 – Polygon contract holding the C2 address',
+  '0xce6d41de': 'Krypton 5.5 – marker in eth_call',
 };
 
 export const KNOWN_BAD_STRINGS: string[] = [
@@ -52,7 +52,7 @@ export const KNOWN_BAD_STRINGS: string[] = [
 ];
 
 export const KNOWN_BAD_UUIDS: Record<string, string> = {
-  'ca937755-70c1-4c42-ac4e-e7097ec64baf': 'Krypton 5.5 – identifikátor kampaně',
+  'ca937755-70c1-4c42-ac4e-e7097ec64baf': 'Krypton 5.5 – campaign identifier',
 };
 
 export const SUSPICIOUS_TLDS = new Set([
