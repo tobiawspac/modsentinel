@@ -437,20 +437,27 @@ export async function scanJar(input: Uint8Array, fileName: string): Promise<Repo
   const baseName = fileName.split(/[\\/]/).pop() || fileName;
 
   let unzipped: Record<string, Uint8Array>;
+  let limitExceeded = false;
   try {
     let budget = 0;
     unzipped = unzipSync(input, {
       filter: (file) => {
         if (file.name.endsWith('/')) return false;
         const size = file.originalSize ?? 0;
-        if (size > MAX_ENTRY_BYTES) return false;
-        if (budget + size > MAX_TOTAL_BYTES) return false;
+        if (size > MAX_ENTRY_BYTES || budget + size > MAX_TOTAL_BYTES) {
+          limitExceeded = true;
+          return false;
+        }
         budget += size;
         return true;
       },
     });
   } catch (e) {
     throw new Error('The file is not a valid ZIP/JAR (or it is corrupted).');
+  }
+
+  if (limitExceeded) {
+    throw new Error('The archive exceeds the scan size limits and cannot be analyzed completely.');
   }
 
   const names = Object.keys(unzipped).sort();
