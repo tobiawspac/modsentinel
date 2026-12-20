@@ -32,6 +32,14 @@ export const KNOWN_GOOD_SHA256: KnownHash[] = [
     sha256: 'e4f6916ad6b48b6bd92e1cd6e27636b7dec27fb3fa9e862a5de8cf67556072c1',
     label: 'Corz Client 2.0.1 (corzclient, clean build)',
   },
+  {
+    sha256: 'fcf2cafd40221d1647557d9187906cbef4ea74706c23374e23c5696ecf471685',
+    label: 'Purixy Client (Purixy Loader 0.1.0-prelaunch, visuals build)',
+  },
+  {
+    sha256: 'd083f19d9e44b6b9350fdc89d5f39df4ba8b064b0422e537dd49ae785a42477d',
+    label: 'Kuzi 1.0.0 (KuziPlus build)',
+  },
 ];
 
 export const KNOWN_BAD_DOMAINS: Record<string, string> = {

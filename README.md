@@ -22,4 +22,4 @@ Score = strong signals + min(40, dual-use). Verdict: `≥ 60` malicious, `≥ 25
 
 ## Whitelist
 
-In [`src/engine/iocs.ts`](src/engine/iocs.ts) there is `KNOWN_GOOD_SHA256` – verified safe builds (67 Client 2.0.0 and 2.0.3, Corz Client 2.0.1 clean). The whitelist applies only to an exact SHA-256 match; any modification of the file bypasses it. To add another build, just add its SHA-256 and a label.
+In [`src/engine/iocs.ts`](src/engine/iocs.ts) there is `KNOWN_GOOD_SHA256` – verified safe builds (67 Client 2.0.0 and 2.0.3, Corz Client 2.0.1 clean, Purixy Client, Kuzi 1.0.0). The whitelist applies only to an exact SHA-256 match; any modification of the file bypasses it. To add another build, just add its SHA-256 and a label.
